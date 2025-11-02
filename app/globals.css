@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles following design-guide principles */
+@layer base {
+  body {
+    @apply text-gray-900 bg-gray-50;
+  }
+}
