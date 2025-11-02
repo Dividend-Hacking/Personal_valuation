@@ -143,12 +143,12 @@ export default function Results() {
 
           {/* Annual Earnings Card */}
           <div className="bg-white rounded-lg p-6 border border-gray-200">
-            <p className="text-sm text-gray-600 mb-2">Annual Earnings</p>
+            <p className="text-sm text-gray-600 mb-2">Annual Income</p>
             <p className="text-3xl font-bold text-gray-900 mb-2">
               {formatCurrency(results.earnings)}
             </p>
             <p className="text-sm text-gray-500">
-              Free cash flow (Income - Expenses)
+              Your total earning power
             </p>
           </div>
 
@@ -295,8 +295,8 @@ export default function Results() {
                          "stable value companies"}.
             </p>
             <p>
-              • Your annual earnings of <strong>{formatCurrency(results.earnings)}</strong> is
-              your &quot;profit&quot; after expenses - the foundation of your valuation.
+              • Your annual income of <strong>{formatCurrency(results.earnings)}</strong> multiplied
+              by your P/E ratio determines your total valuation - we value your earning power, not just savings.
             </p>
             {results.metrics.historicalGrowthRate > 10 && (
               <p>

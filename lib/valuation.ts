@@ -269,8 +269,9 @@ export function calculateValuation(data: SurveyData): ValuationResult {
   // Convert growth score to P/E ratio
   const peRatio = calculatePERatio(growthScore);
 
-  // Calculate "earnings" (free cash flow)
-  const earnings = Math.max(0, annualIncome - annualExpenses);
+  // Calculate "earnings" - using total annual income instead of free cash flow
+  // This values the person's earning power, not just current savings
+  const earnings = annualIncome;
 
   // Calculate IPO Worth
   const ipoWorth = earnings * peRatio;
