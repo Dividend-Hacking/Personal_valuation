@@ -28,6 +28,8 @@ interface SurveyData {
   incomeYear2: string;
   incomeYear3: string;
   expectedChanges: string[];
+  yearsUntilChange: string;
+  newAnnualIncome: string;
   personalAmbitions: string[];
 }
 
@@ -88,10 +90,17 @@ export default function Survey() {
     incomeYear2: "",
     incomeYear3: "",
     expectedChanges: [],
+    yearsUntilChange: "",
+    newAnnualIncome: "",
     personalAmbitions: [],
   });
 
-  const totalSteps = 9;
+  // Check if user selected any income changes (excluding "none")
+  const hasIncomeChanges = surveyData.expectedChanges.length > 0 &&
+    !surveyData.expectedChanges.every(change => change === "none");
+
+  // Dynamic total steps based on whether income change details are needed
+  const totalSteps = hasIncomeChanges ? 10 : 9;
 
   /**
    * Format currency input with $ and commas
@@ -377,6 +386,61 @@ export default function Survey() {
         );
 
       case 7:
+        // Conditional step: only show if user has income changes selected
+        if (hasIncomeChanges) {
+          return (
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                When will these changes occur?
+              </h2>
+              <p className="text-gray-600 mb-8">
+                Tell us more about the timing and expected income impact of your anticipated changes.
+              </p>
+              <div className="space-y-8">
+                <div>
+                  <label className="block text-lg font-medium text-gray-900 mb-2">
+                    How many years until these changes take effect?
+                  </label>
+                  <p className="text-sm text-gray-600 mb-4">
+                    You can use decimals (e.g., 0.5 for 6 months, 1.5 for 18 months)
+                  </p>
+                  <input
+                    type="number"
+                    value={surveyData.yearsUntilChange}
+                    onChange={(e) => setSurveyData({ ...surveyData, yearsUntilChange: e.target.value })}
+                    placeholder="0"
+                    min="0"
+                    step="0.5"
+                    className="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg
+                             focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20
+                             transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="block text-lg font-medium text-gray-900 mb-2">
+                    What will your new annual income be after these changes?
+                  </label>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Your best estimate of annual income after the changes take effect
+                  </p>
+                  <div className="relative">
+                    <span className="absolute left-4 top-4 text-gray-500 text-lg">$</span>
+                    <input
+                      type="text"
+                      value={surveyData.newAnnualIncome}
+                      onChange={(e) => handleCurrencyChange("newAnnualIncome", e.target.value)}
+                      placeholder="0"
+                      className="w-full pl-10 pr-4 py-4 text-lg border border-gray-300 rounded-lg
+                               focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20
+                               transition-all"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        // If no income changes, fall through to ambitions
         return (
           <div>
             <h2 className="text-3xl font-bold text-gray-900 mb-4">
@@ -407,6 +471,38 @@ export default function Survey() {
         );
 
       case 8:
+        // If hasIncomeChanges, this is ambitions; otherwise it's review
+        if (hasIncomeChanges) {
+          return (
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                What are your personal financial ambitions?
+              </h2>
+              <p className="text-gray-600 mb-8">
+                Select all that resonate with you. Your ambitions affect your growth potential.
+              </p>
+              <div className="space-y-3">
+                {AMBITIONS.map((ambition) => (
+                  <label
+                    key={ambition.id}
+                    className="flex items-start p-4 border border-gray-300 rounded-lg cursor-pointer
+                             hover:border-primary-500 hover:bg-primary-50 transition-all"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={surveyData.personalAmbitions.includes(ambition.id)}
+                      onChange={() => toggleCheckbox("personalAmbitions", ambition.id)}
+                      className="mt-1 h-5 w-5 text-primary-600 border-gray-300 rounded
+                               focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                    />
+                    <span className="ml-3 text-lg text-gray-900">{ambition.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          );
+        }
+        // Fall through to review if no income changes
         return (
           <div>
             <h2 className="text-3xl font-bold text-gray-900 mb-4">
@@ -446,6 +542,67 @@ export default function Survey() {
                 <span className="font-medium text-gray-700">Expected Changes:</span>
                 <span className="text-gray-900">{surveyData.expectedChanges.length} selected</span>
               </div>
+              <div className="flex justify-between py-3">
+                <span className="font-medium text-gray-700">Ambitions:</span>
+                <span className="text-gray-900">{surveyData.personalAmbitions.length} selected</span>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 9:
+        // Final review step when hasIncomeChanges is true
+        return (
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              Review Your Information
+            </h2>
+            <p className="text-gray-600 mb-8">
+              Take a moment to review your responses before we calculate your IPO worth.
+            </p>
+            <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="font-medium text-gray-700">Annual Income:</span>
+                <span className="text-gray-900">${surveyData.annualIncome || "0"}</span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="font-medium text-gray-700">Annual Expenses:</span>
+                <span className="text-gray-900">${surveyData.annualExpenses || "0"}</span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="font-medium text-gray-700">Assets & Cash:</span>
+                <span className="text-gray-900">${surveyData.assetsAndCash || "0"}</span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="font-medium text-gray-700">Liabilities:</span>
+                <span className="text-gray-900">${surveyData.liabilities || "0"}</span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="font-medium text-gray-700">Industry:</span>
+                <span className="text-gray-900">{surveyData.industry || "Not selected"}</span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="font-medium text-gray-700">Income History:</span>
+                <span className="text-gray-900 text-right">
+                  ${surveyData.incomeYear1 || "0"} → ${surveyData.incomeYear2 || "0"} → ${surveyData.incomeYear3 || "0"}
+                </span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="font-medium text-gray-700">Expected Changes:</span>
+                <span className="text-gray-900">{surveyData.expectedChanges.length} selected</span>
+              </div>
+              {hasIncomeChanges && (
+                <>
+                  <div className="flex justify-between py-3 border-b border-gray-100">
+                    <span className="font-medium text-gray-700">Years Until Change:</span>
+                    <span className="text-gray-900">{surveyData.yearsUntilChange || "0"} years</span>
+                  </div>
+                  <div className="flex justify-between py-3 border-b border-gray-100">
+                    <span className="font-medium text-gray-700">New Annual Income:</span>
+                    <span className="text-gray-900">${surveyData.newAnnualIncome || "0"}</span>
+                  </div>
+                </>
+              )}
               <div className="flex justify-between py-3">
                 <span className="font-medium text-gray-700">Ambitions:</span>
                 <span className="text-gray-900">{surveyData.personalAmbitions.length} selected</span>
