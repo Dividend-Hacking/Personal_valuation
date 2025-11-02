@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { calculateValuation } from "@/lib/valuation";
 
 /**
  * Survey page for IPO Worth Calculator
@@ -79,6 +81,7 @@ const AMBITIONS = [
 ];
 
 export default function Survey() {
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState(0);
   const [surveyData, setSurveyData] = useState<SurveyData>({
     annualIncome: "",
@@ -153,14 +156,18 @@ export default function Survey() {
   };
 
   /**
-   * Handle final submission
+   * Handle final submission - Calculate valuation and navigate to results
    */
   const handleSubmit = () => {
-    // Store data in localStorage for now
+    // Calculate IPO worth and valuation metrics
+    const valuationResults = calculateValuation(surveyData);
+
+    // Store both survey data and results in localStorage
     localStorage.setItem("surveyData", JSON.stringify(surveyData));
-    console.log("Survey data:", surveyData);
-    // TODO: Navigate to results page
-    alert("Survey complete! (Results page coming soon)");
+    localStorage.setItem("valuationResults", JSON.stringify(valuationResults));
+
+    // Navigate to results page
+    router.push("/results");
   };
 
   /**
