@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { formatCurrency, formatPercentage } from "@/lib/valuation";
+import { formatCurrency, formatPercentage, calculateValuation } from "@/lib/valuation";
 
 /**
  * Results page displaying IPO Worth calculation
@@ -14,6 +14,21 @@ import { formatCurrency, formatPercentage } from "@/lib/valuation";
  * - Key financial metrics
  * - Comparison insights
  */
+
+interface SurveyData {
+  annualIncome: string;
+  annualExpenses: string;
+  assetsAndCash: string;
+  liabilities: string;
+  industry: string;
+  incomeYear1: string;
+  incomeYear2: string;
+  incomeYear3: string;
+  expectedChanges: string[];
+  yearsUntilChange: string;
+  newAnnualIncome: string;
+  personalAmbitions: string[];
+}
 
 interface ValuationResult {
   ipoWorth: number;
@@ -36,18 +51,142 @@ interface ValuationResult {
   };
 }
 
+// Industry options (same as survey)
+const INDUSTRIES = [
+  "Technology", "Healthcare", "Finance", "Education", "Real Estate",
+  "Manufacturing", "Retail", "Consulting", "Legal", "Creative/Arts",
+  "Hospitality", "Transportation", "Agriculture", "Energy", "Government",
+  "Non-Profit", "Other"
+];
+
+// Expected income change options
+const INCOME_CHANGES = [
+  { id: "college", label: "Starting college or higher education" },
+  { id: "job-change", label: "Job change or promotion" },
+  { id: "business", label: "Starting a business" },
+  { id: "career-transition", label: "Career transition" },
+  { id: "retirement", label: "Approaching retirement" },
+  { id: "major-event", label: "Major life event" },
+  { id: "none", label: "No major changes expected" },
+];
+
+// Personal ambition options
+const AMBITIONS = [
+  { id: "top-10", label: "Reach top 10% of income earners" },
+  { id: "top-1", label: "Reach top 1% of income earners" },
+  { id: "top-0.1", label: "Reach top 0.1% of income earners" },
+  { id: "financial-freedom", label: "Achieve financial freedom" },
+  { id: "early-retirement", label: "Early retirement" },
+  { id: "financial-stability", label: "Financial stability" },
+  { id: "generational-wealth", label: "Build generational wealth" },
+  { id: "business", label: "Start or scale a business" },
+  { id: "career-mastery", label: "Career mastery and recognition" },
+];
+
 export default function Results() {
   const [results, setResults] = useState<ValuationResult | null>(null);
   const [loading, setLoading] = useState(true);
+  const [originalSurveyData, setOriginalSurveyData] = useState<SurveyData | null>(null);
+  const [editableSurveyData, setEditableSurveyData] = useState<SurveyData | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
-    // Load results from localStorage
+    // Load results and survey data from localStorage
     const storedResults = localStorage.getItem("valuationResults");
+    const storedSurveyData = localStorage.getItem("surveyData");
+
     if (storedResults) {
       setResults(JSON.parse(storedResults));
     }
+
+    if (storedSurveyData) {
+      const surveyData = JSON.parse(storedSurveyData);
+      setOriginalSurveyData(surveyData);
+      setEditableSurveyData(surveyData);
+    }
+
     setLoading(false);
   }, []);
+
+  /**
+   * Format currency input with $ and commas
+   */
+  const formatCurrencyInput = (value: string): string => {
+    const digits = value.replace(/\D/g, "");
+    if (!digits) return "";
+    const number = parseInt(digits, 10);
+    return number.toLocaleString("en-US");
+  };
+
+  /**
+   * Handle currency input changes
+   */
+  const handleCurrencyChange = (field: keyof SurveyData, value: string) => {
+    if (!editableSurveyData) return;
+    const formatted = formatCurrencyInput(value);
+    const updated = { ...editableSurveyData, [field]: formatted };
+    setEditableSurveyData(updated);
+
+    // Recalculate immediately
+    const newResults = calculateValuation(updated);
+    setResults(newResults);
+  };
+
+  /**
+   * Handle text/number input changes
+   */
+  const handleInputChange = (field: keyof SurveyData, value: string) => {
+    if (!editableSurveyData) return;
+    const updated = { ...editableSurveyData, [field]: value };
+    setEditableSurveyData(updated);
+
+    // Recalculate immediately
+    const newResults = calculateValuation(updated);
+    setResults(newResults);
+  };
+
+  /**
+   * Handle checkbox toggle
+   */
+  const toggleCheckbox = (field: "expectedChanges" | "personalAmbitions", value: string) => {
+    if (!editableSurveyData) return;
+    const current = editableSurveyData[field];
+    const updated = current.includes(value)
+      ? current.filter((item) => item !== value)
+      : [...current, value];
+
+    const newSurveyData = { ...editableSurveyData, [field]: updated };
+    setEditableSurveyData(newSurveyData);
+
+    // Recalculate immediately
+    const newResults = calculateValuation(newSurveyData);
+    setResults(newResults);
+  };
+
+  /**
+   * Save changes to localStorage
+   */
+  const saveChanges = () => {
+    if (!editableSurveyData || !results) return;
+    localStorage.setItem("surveyData", JSON.stringify(editableSurveyData));
+    localStorage.setItem("valuationResults", JSON.stringify(results));
+    setOriginalSurveyData(editableSurveyData);
+    alert("Changes saved!");
+  };
+
+  /**
+   * Reset to original values
+   */
+  const resetToOriginal = () => {
+    if (!originalSurveyData) return;
+    setEditableSurveyData(originalSurveyData);
+    const newResults = calculateValuation(originalSurveyData);
+    setResults(newResults);
+  };
+
+  // Check if user has income changes
+  const hasIncomeChanges = editableSurveyData?.expectedChanges.length > 0 &&
+    !editableSurveyData.expectedChanges.every(change => change === "none");
 
   if (loading) {
     return (
@@ -312,6 +451,267 @@ export default function Results() {
             )}
           </div>
         </div>
+
+        {/* Adjust Your Inputs Section */}
+        {editableSurveyData && (
+          <div className="bg-white rounded-lg border border-gray-200 mb-12">
+            <button
+              onClick={() => setIsEditing(!isEditing)}
+              className="w-full p-6 flex items-center justify-between hover:bg-gray-50 transition-colors"
+            >
+              <h2 className="text-2xl font-bold text-gray-900">
+                Adjust Your Inputs
+              </h2>
+              <svg
+                className={`w-6 h-6 text-gray-600 transition-transform ${isEditing ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {isEditing && (
+              <div className="p-6 pt-0 border-t border-gray-200">
+                <p className="text-gray-600 mb-6">
+                  Edit your responses below to see how changes affect your IPO worth in real-time.
+                </p>
+
+                <div className="space-y-6">
+                  {/* Financial Inputs */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                        Annual Income
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-3 text-gray-500">$</span>
+                        <input
+                          type="text"
+                          value={editableSurveyData.annualIncome}
+                          onChange={(e) => handleCurrencyChange("annualIncome", e.target.value)}
+                          className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                        Annual Expenses
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-3 text-gray-500">$</span>
+                        <input
+                          type="text"
+                          value={editableSurveyData.annualExpenses}
+                          onChange={(e) => handleCurrencyChange("annualExpenses", e.target.value)}
+                          className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                        Assets & Cash
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-3 text-gray-500">$</span>
+                        <input
+                          type="text"
+                          value={editableSurveyData.assetsAndCash}
+                          onChange={(e) => handleCurrencyChange("assetsAndCash", e.target.value)}
+                          className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                        Liabilities
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-3 text-gray-500">$</span>
+                        <input
+                          type="text"
+                          value={editableSurveyData.liabilities}
+                          onChange={(e) => handleCurrencyChange("liabilities", e.target.value)}
+                          className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Industry */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-900 mb-2">
+                      Industry
+                    </label>
+                    <select
+                      value={editableSurveyData.industry}
+                      onChange={(e) => handleInputChange("industry", e.target.value)}
+                      className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 bg-white"
+                    >
+                      <option value="">Select an industry...</option>
+                      {INDUSTRIES.map((industry) => (
+                        <option key={industry} value={industry}>
+                          {industry}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Income History */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-900 mb-3">
+                      Income History (Last 3 Years)
+                    </label>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">3 Years Ago</label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-3 text-gray-500">$</span>
+                          <input
+                            type="text"
+                            value={editableSurveyData.incomeYear1}
+                            onChange={(e) => handleCurrencyChange("incomeYear1", e.target.value)}
+                            className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">2 Years Ago</label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-3 text-gray-500">$</span>
+                          <input
+                            type="text"
+                            value={editableSurveyData.incomeYear2}
+                            onChange={(e) => handleCurrencyChange("incomeYear2", e.target.value)}
+                            className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">1 Year Ago</label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-3 text-gray-500">$</span>
+                          <input
+                            type="text"
+                            value={editableSurveyData.incomeYear3}
+                            onChange={(e) => handleCurrencyChange("incomeYear3", e.target.value)}
+                            className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Expected Changes */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-900 mb-3">
+                      Expected Income Changes
+                    </label>
+                    <div className="space-y-2">
+                      {INCOME_CHANGES.map((change) => (
+                        <label
+                          key={change.id}
+                          className="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={editableSurveyData.expectedChanges.includes(change.id)}
+                            onChange={() => toggleCheckbox("expectedChanges", change.id)}
+                            className="h-4 w-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                          />
+                          <span className="ml-3 text-sm text-gray-900">{change.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Conditional Income Change Details */}
+                  {hasIncomeChanges && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                          Years Until Change
+                        </label>
+                        <input
+                          type="number"
+                          value={editableSurveyData.yearsUntilChange}
+                          onChange={(e) => handleInputChange("yearsUntilChange", e.target.value)}
+                          min="0"
+                          step="0.5"
+                          className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                          New Annual Income
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-3 text-gray-500">$</span>
+                          <input
+                            type="text"
+                            value={editableSurveyData.newAnnualIncome}
+                            onChange={(e) => handleCurrencyChange("newAnnualIncome", e.target.value)}
+                            className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Personal Ambitions */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-900 mb-3">
+                      Personal Financial Ambitions
+                    </label>
+                    <div className="space-y-2">
+                      {AMBITIONS.map((ambition) => (
+                        <label
+                          key={ambition.id}
+                          className="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={editableSurveyData.personalAmbitions.includes(ambition.id)}
+                            onChange={() => toggleCheckbox("personalAmbitions", ambition.id)}
+                            className="h-4 w-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                          />
+                          <span className="ml-3 text-sm text-gray-900">{ambition.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-4 pt-4">
+                    <button
+                      onClick={saveChanges}
+                      className="flex-1 px-6 py-3 bg-primary-500 text-white font-medium rounded-lg
+                               shadow-sm hover:bg-primary-600 hover:shadow-md
+                               active:bg-primary-700 active:translate-y-px
+                               transition-all duration-150"
+                    >
+                      Save Changes
+                    </button>
+                    <button
+                      onClick={resetToOriginal}
+                      className="px-6 py-3 bg-white text-gray-700 font-medium rounded-lg
+                               border border-gray-300 shadow-sm
+                               hover:bg-gray-50 hover:border-gray-400
+                               active:bg-gray-100 active:translate-y-px
+                               transition-all duration-150"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
