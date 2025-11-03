@@ -12,7 +12,7 @@ import ThemeToggle from "@/components/ThemeToggle";
  */
 export default function HowItWorks() {
   return (
-    <main className="min-h-screen py-16 px-4 bg-white dark:bg-gray-900">
+    <main className="min-h-screen py-16 px-4">
       <ThemeToggle />
       <div className="max-w-3xl mx-auto">
 
