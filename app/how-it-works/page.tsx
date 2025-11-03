@@ -13,7 +13,10 @@ import ThemeToggle from "@/components/ThemeToggle";
 export default function HowItWorks() {
   return (
     <main className="min-h-screen py-16 px-4">
-      <ThemeToggle />
+      {/* Theme Toggle - Fixed in top-right corner */}
+      <div className="fixed top-4 right-4 z-50">
+        <ThemeToggle />
+      </div>
       <div className="max-w-3xl mx-auto">
 
         {/* Back button */}
