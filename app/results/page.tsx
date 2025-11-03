@@ -165,11 +165,18 @@ export default function Results() {
 
   /**
    * Save changes to localStorage
+   * Recalculates valuation before saving to ensure fresh results
    */
   const saveChanges = () => {
-    if (!editableSurveyData || !results) return;
+    if (!editableSurveyData) return;
+
+    // Recalculate with current data
+    const newResults = calculateValuation(editableSurveyData);
+    setResults(newResults);
+
+    // Save both survey data and fresh results
     localStorage.setItem("surveyData", JSON.stringify(editableSurveyData));
-    localStorage.setItem("valuationResults", JSON.stringify(results));
+    localStorage.setItem("valuationResults", JSON.stringify(newResults));
     setOriginalSurveyData(editableSurveyData);
     alert("Changes saved!");
   };
@@ -320,14 +327,14 @@ export default function Results() {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <span className="font-medium text-gray-900">Income Growth</span>
-                <span className={`font-semibold ${getScoreColor(results.breakdown.incomeGrowth.score, 30)}`}>
-                  {results.breakdown.incomeGrowth.score}/30
+                <span className={`font-semibold ${getScoreColor(results.breakdown.incomeGrowth.score, 20)}`}>
+                  {results.breakdown.incomeGrowth.score}/20
                 </span>
               </div>
               <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-500 transition-all"
-                  style={{ width: `${(results.breakdown.incomeGrowth.score / 30) * 100}%` }}
+                  style={{ width: `${(results.breakdown.incomeGrowth.score / 20) * 100}%` }}
                 />
               </div>
               <p className="text-sm text-gray-600 mt-2">
@@ -338,15 +345,15 @@ export default function Results() {
             {/* Future Growth */}
             <div>
               <div className="flex justify-between items-center mb-2">
-                <span className="font-medium text-gray-900">Future Growth Potential</span>
-                <span className={`font-semibold ${getScoreColor(results.breakdown.futureGrowth.score, 25)}`}>
-                  {results.breakdown.futureGrowth.score}/25
+                <span className="font-medium text-gray-900">Future Growth Potential (Primary Factor)</span>
+                <span className={`font-semibold ${getScoreColor(results.breakdown.futureGrowth.score, 45)}`}>
+                  {results.breakdown.futureGrowth.score}/45
                 </span>
               </div>
               <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-500 transition-all"
-                  style={{ width: `${(results.breakdown.futureGrowth.score / 25) * 100}%` }}
+                  style={{ width: `${(results.breakdown.futureGrowth.score / 45) * 100}%` }}
                 />
               </div>
               <p className="text-sm text-gray-600 mt-2">
@@ -360,14 +367,14 @@ export default function Results() {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <span className="font-medium text-gray-900">Industry Multiple</span>
-                <span className={`font-semibold ${getScoreColor(results.breakdown.industry.score, 15)}`}>
-                  {results.breakdown.industry.score}/15
+                <span className={`font-semibold ${getScoreColor(results.breakdown.industry.score, 12)}`}>
+                  {results.breakdown.industry.score}/12
                 </span>
               </div>
               <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-500 transition-all"
-                  style={{ width: `${(results.breakdown.industry.score / 15) * 100}%` }}
+                  style={{ width: `${(results.breakdown.industry.score / 12) * 100}%` }}
                 />
               </div>
               <p className="text-sm text-gray-600 mt-2">
@@ -379,14 +386,14 @@ export default function Results() {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <span className="font-medium text-gray-900">Financial Health</span>
-                <span className={`font-semibold ${getScoreColor(results.breakdown.financialHealth.score, 15)}`}>
-                  {results.breakdown.financialHealth.score}/15
+                <span className={`font-semibold ${getScoreColor(results.breakdown.financialHealth.score, 13)}`}>
+                  {results.breakdown.financialHealth.score}/13
                 </span>
               </div>
               <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-500 transition-all"
-                  style={{ width: `${(results.breakdown.financialHealth.score / 15) * 100}%` }}
+                  style={{ width: `${(results.breakdown.financialHealth.score / 13) * 100}%` }}
                 />
               </div>
               <p className="text-sm text-gray-600 mt-2">
@@ -399,14 +406,14 @@ export default function Results() {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <span className="font-medium text-gray-900">Ambition Level</span>
-                <span className={`font-semibold ${getScoreColor(results.breakdown.ambitions.score, 15)}`}>
-                  {results.breakdown.ambitions.score}/15
+                <span className={`font-semibold ${getScoreColor(results.breakdown.ambitions.score, 10)}`}>
+                  {results.breakdown.ambitions.score}/10
                 </span>
               </div>
               <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-500 transition-all"
-                  style={{ width: `${(results.breakdown.ambitions.score / 15) * 100}%` }}
+                  style={{ width: `${(results.breakdown.ambitions.score / 10) * 100}%` }}
                 />
               </div>
               <p className="text-sm text-gray-600 mt-2">
