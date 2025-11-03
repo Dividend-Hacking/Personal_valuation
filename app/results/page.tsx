@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatCurrency, formatPercentage, calculateValuation } from "@/lib/valuation";
+import ThemeToggle from "@/components/ThemeToggle";
 
 /**
  * Results page displaying IPO Worth calculation
@@ -197,10 +198,11 @@ export default function Results() {
 
   if (loading) {
     return (
-      <main className="min-h-screen flex items-center justify-center px-4">
+      <main className="min-h-screen flex items-center justify-center px-4 bg-white dark:bg-gray-950">
+        <ThemeToggle />
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Calculating your IPO worth...</p>
+          <p className="text-gray-600 dark:text-gray-300">Calculating your IPO worth...</p>
         </div>
       </main>
     );
@@ -208,10 +210,11 @@ export default function Results() {
 
   if (!results) {
     return (
-      <main className="min-h-screen flex items-center justify-center px-4">
+      <main className="min-h-screen flex items-center justify-center px-4 bg-white dark:bg-gray-950">
+        <ThemeToggle />
         <div className="text-center max-w-md">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">No Results Found</h1>
-          <p className="text-gray-600 mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-50 mb-4">No Results Found</h1>
+          <p className="text-gray-600 dark:text-gray-300 mb-8">
             Please complete the survey first to see your IPO worth calculation.
           </p>
           <Link
@@ -251,26 +254,27 @@ export default function Results() {
   };
 
   return (
-    <main className="min-h-screen py-16 px-4 bg-gray-50">
+    <main className="min-h-screen py-16 px-4 bg-gray-50 dark:bg-gray-900">
+      <ThemeToggle />
       <div className="max-w-4xl mx-auto">
 
         {/* Hero Section - IPO Worth */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center px-4 py-2 bg-green-50 border border-green-100 rounded-full mb-6">
-            <span className="text-sm font-medium text-green-700">
+          <div className="inline-flex items-center px-4 py-2 bg-green-50 dark:bg-green-900/30 border border-green-100 dark:border-green-800 rounded-full mb-6">
+            <span className="text-sm font-medium text-green-700 dark:text-green-300">
               Your Valuation is Ready
             </span>
           </div>
 
-          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-4">
+          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 dark:text-gray-50 mb-4">
             {formatCurrency(results.ipoWorth)}
           </h1>
 
-          <p className="text-xl text-gray-600 mb-2">
+          <p className="text-xl text-gray-600 dark:text-gray-300 mb-2">
             Your Personal IPO Worth
           </p>
 
-          <p className="text-lg text-gray-500">
+          <p className="text-lg text-gray-500 dark:text-gray-400">
             Based on a <span className="font-semibold text-primary-600">{results.peRatio}x</span> P/E ratio
           </p>
         </div>
@@ -279,32 +283,32 @@ export default function Results() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
 
           {/* P/E Ratio Card */}
-          <div className="bg-white rounded-lg p-6 border border-gray-200">
-            <p className="text-sm text-gray-600 mb-2">P/E Ratio</p>
-            <p className="text-3xl font-bold text-gray-900 mb-2">{results.peRatio}x</p>
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">P/E Ratio</p>
+            <p className="text-3xl font-bold text-gray-900 dark:text-gray-50 mb-2">{results.peRatio}x</p>
             <p className="text-sm text-primary-600 font-medium">
               {getPERatioDescription(results.peRatio)}
             </p>
           </div>
 
           {/* Annual Earnings Card */}
-          <div className="bg-white rounded-lg p-6 border border-gray-200">
-            <p className="text-sm text-gray-600 mb-2">Annual Income</p>
-            <p className="text-3xl font-bold text-gray-900 mb-2">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">Annual Income</p>
+            <p className="text-3xl font-bold text-gray-900 dark:text-gray-50 mb-2">
               {formatCurrency(results.earnings)}
             </p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Your total earning power
             </p>
           </div>
 
           {/* Net Worth Card */}
-          <div className="bg-white rounded-lg p-6 border border-gray-200">
-            <p className="text-sm text-gray-600 mb-2">Net Worth</p>
-            <p className="text-3xl font-bold text-gray-900 mb-2">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">Net Worth</p>
+            <p className="text-3xl font-bold text-gray-900 dark:text-gray-50 mb-2">
               {formatCurrency(results.netWorth)}
             </p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Assets minus liabilities
             </p>
           </div>
@@ -312,11 +316,11 @@ export default function Results() {
         </div>
 
         {/* Growth Score Breakdown */}
-        <div className="bg-white rounded-lg p-8 border border-gray-200 mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-8 border border-gray-200 dark:border-gray-700 mb-12">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-50 mb-6">
             Growth Score Breakdown
           </h2>
-          <p className="text-gray-600 mb-8">
+          <p className="text-gray-600 dark:text-gray-300 mb-8">
             Your overall growth score is <span className="font-semibold text-primary-600">{results.growthScore}/100</span>,
             which determines your P/E ratio similar to how investors value companies.
           </p>
@@ -326,18 +330,18 @@ export default function Results() {
             {/* Income Growth */}
             <div>
               <div className="flex justify-between items-center mb-2">
-                <span className="font-medium text-gray-900">Income Growth</span>
+                <span className="font-medium text-gray-900 dark:text-gray-50">Income Growth</span>
                 <span className={`font-semibold ${getScoreColor(results.breakdown.incomeGrowth.score, 20)}`}>
                   {results.breakdown.incomeGrowth.score}/20
                 </span>
               </div>
-              <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+              <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-500 transition-all"
                   style={{ width: `${(results.breakdown.incomeGrowth.score / 20) * 100}%` }}
                 />
               </div>
-              <p className="text-sm text-gray-600 mt-2">
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
                 Historical growth rate: {formatPercentage(results.breakdown.incomeGrowth.percentage)}
               </p>
             </div>
@@ -345,18 +349,18 @@ export default function Results() {
             {/* Future Growth */}
             <div>
               <div className="flex justify-between items-center mb-2">
-                <span className="font-medium text-gray-900">Future Growth Potential (Primary Factor)</span>
+                <span className="font-medium text-gray-900 dark:text-gray-50">Future Growth Potential (Primary Factor)</span>
                 <span className={`font-semibold ${getScoreColor(results.breakdown.futureGrowth.score, 45)}`}>
                   {results.breakdown.futureGrowth.score}/45
                 </span>
               </div>
-              <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+              <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-500 transition-all"
                   style={{ width: `${(results.breakdown.futureGrowth.score / 45) * 100}%` }}
                 />
               </div>
-              <p className="text-sm text-gray-600 mt-2">
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
                 {results.breakdown.futureGrowth.percentage > 0
                   ? `Projected growth: ${formatPercentage(results.breakdown.futureGrowth.percentage)}`
                   : "Stable income trajectory"}
@@ -366,18 +370,18 @@ export default function Results() {
             {/* Industry */}
             <div>
               <div className="flex justify-between items-center mb-2">
-                <span className="font-medium text-gray-900">Industry Multiple</span>
+                <span className="font-medium text-gray-900 dark:text-gray-50">Industry Multiple</span>
                 <span className={`font-semibold ${getScoreColor(results.breakdown.industry.score, 12)}`}>
                   {results.breakdown.industry.score}/12
                 </span>
               </div>
-              <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+              <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-500 transition-all"
                   style={{ width: `${(results.breakdown.industry.score / 12) * 100}%` }}
                 />
               </div>
-              <p className="text-sm text-gray-600 mt-2">
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
                 {results.breakdown.industry.name} sector
               </p>
             </div>
@@ -385,18 +389,18 @@ export default function Results() {
             {/* Financial Health */}
             <div>
               <div className="flex justify-between items-center mb-2">
-                <span className="font-medium text-gray-900">Financial Health</span>
+                <span className="font-medium text-gray-900 dark:text-gray-50">Financial Health</span>
                 <span className={`font-semibold ${getScoreColor(results.breakdown.financialHealth.score, 13)}`}>
                   {results.breakdown.financialHealth.score}/13
                 </span>
               </div>
-              <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+              <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-500 transition-all"
                   style={{ width: `${(results.breakdown.financialHealth.score / 13) * 100}%` }}
                 />
               </div>
-              <p className="text-sm text-gray-600 mt-2">
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
                 Savings rate: {results.breakdown.financialHealth.savingsRate.toFixed(1)}% |
                 Debt ratio: {results.breakdown.financialHealth.debtRatio.toFixed(1)}%
               </p>
@@ -405,18 +409,18 @@ export default function Results() {
             {/* Ambitions */}
             <div>
               <div className="flex justify-between items-center mb-2">
-                <span className="font-medium text-gray-900">Ambition Level</span>
+                <span className="font-medium text-gray-900 dark:text-gray-50">Ambition Level</span>
                 <span className={`font-semibold ${getScoreColor(results.breakdown.ambitions.score, 10)}`}>
                   {results.breakdown.ambitions.score}/10
                 </span>
               </div>
-              <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+              <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary-500 transition-all"
                   style={{ width: `${(results.breakdown.ambitions.score / 10) * 100}%` }}
                 />
               </div>
-              <p className="text-sm text-gray-600 mt-2">
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
                 {results.breakdown.ambitions.count} ambitions selected
               </p>
             </div>
@@ -425,11 +429,11 @@ export default function Results() {
         </div>
 
         {/* Key Insights */}
-        <div className="bg-primary-50 rounded-lg p-8 border border-primary-100 mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
+        <div className="bg-primary-50 dark:bg-primary-900/30 rounded-lg p-8 border border-primary-100 dark:border-primary-800 mb-12">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-50 mb-4">
             What This Means
           </h2>
-          <div className="space-y-3 text-gray-700">
+          <div className="space-y-3 text-gray-700 dark:text-gray-200">
             <p>
               • Your <strong>IPO Worth of {formatCurrency(results.ipoWorth)}</strong> represents
               how much you&apos;d be valued if you were a publicly traded company.
@@ -461,16 +465,16 @@ export default function Results() {
 
         {/* Adjust Your Inputs Section */}
         {editableSurveyData && (
-          <div className="bg-white rounded-lg border border-gray-200 mb-12">
+          <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 mb-12">
             <button
               onClick={() => setIsEditing(!isEditing)}
-              className="w-full p-6 flex items-center justify-between hover:bg-gray-50 transition-colors"
+              className="w-full p-6 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             >
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-50">
                 Adjust Your Inputs
               </h2>
               <svg
-                className={`w-6 h-6 text-gray-600 transition-transform ${isEditing ? 'rotate-180' : ''}`}
+                className={`w-6 h-6 text-gray-600 dark:text-gray-300 transition-transform ${isEditing ? 'rotate-180' : ''}`}
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -480,8 +484,8 @@ export default function Results() {
             </button>
 
             {isEditing && (
-              <div className="p-6 pt-0 border-t border-gray-200">
-                <p className="text-gray-600 mb-6">
+              <div className="p-6 pt-0 border-t border-gray-200 dark:border-gray-700">
+                <p className="text-gray-600 dark:text-gray-300 mb-6">
                   Edit your responses below to see how changes affect your IPO worth in real-time.
                 </p>
 
@@ -489,61 +493,61 @@ export default function Results() {
                   {/* Financial Inputs */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                      <label className="block text-sm font-medium text-gray-900 dark:text-gray-50 mb-2">
                         Annual Income
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-3 text-gray-500">$</span>
+                        <span className="absolute left-3 top-3 text-gray-500 dark:text-gray-400">$</span>
                         <input
                           type="text"
                           value={editableSurveyData.annualIncome}
                           onChange={(e) => handleCurrencyChange("annualIncome", e.target.value)}
-                          className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                          className="w-full pl-8 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 dark:focus:ring-offset-gray-950 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                      <label className="block text-sm font-medium text-gray-900 dark:text-gray-50 mb-2">
                         Annual Expenses
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-3 text-gray-500">$</span>
+                        <span className="absolute left-3 top-3 text-gray-500 dark:text-gray-400">$</span>
                         <input
                           type="text"
                           value={editableSurveyData.annualExpenses}
                           onChange={(e) => handleCurrencyChange("annualExpenses", e.target.value)}
-                          className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                          className="w-full pl-8 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 dark:focus:ring-offset-gray-950 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                      <label className="block text-sm font-medium text-gray-900 dark:text-gray-50 mb-2">
                         Assets & Cash
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-3 text-gray-500">$</span>
+                        <span className="absolute left-3 top-3 text-gray-500 dark:text-gray-400">$</span>
                         <input
                           type="text"
                           value={editableSurveyData.assetsAndCash}
                           onChange={(e) => handleCurrencyChange("assetsAndCash", e.target.value)}
-                          className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                          className="w-full pl-8 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 dark:focus:ring-offset-gray-950 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                      <label className="block text-sm font-medium text-gray-900 dark:text-gray-50 mb-2">
                         Liabilities
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-3 text-gray-500">$</span>
+                        <span className="absolute left-3 top-3 text-gray-500 dark:text-gray-400">$</span>
                         <input
                           type="text"
                           value={editableSurveyData.liabilities}
                           onChange={(e) => handleCurrencyChange("liabilities", e.target.value)}
-                          className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                          className="w-full pl-8 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 dark:focus:ring-offset-gray-950 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50"
                         />
                       </div>
                     </div>
@@ -551,13 +555,13 @@ export default function Results() {
 
                   {/* Industry */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
+                    <label className="block text-sm font-medium text-gray-900 dark:text-gray-50 mb-2">
                       Industry
                     </label>
                     <select
                       value={editableSurveyData.industry}
                       onChange={(e) => handleInputChange("industry", e.target.value)}
-                      className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 bg-white"
+                      className="w-full px-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 dark:focus:ring-offset-gray-950 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50"
                     >
                       <option value="">Select an industry...</option>
                       {INDUSTRIES.map((industry) => (
@@ -570,43 +574,43 @@ export default function Results() {
 
                   {/* Income History */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-900 mb-3">
+                    <label className="block text-sm font-medium text-gray-900 dark:text-gray-50 mb-3">
                       Income History (Last 3 Years)
                     </label>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-xs text-gray-600 mb-1">3 Years Ago</label>
+                        <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">3 Years Ago</label>
                         <div className="relative">
-                          <span className="absolute left-3 top-3 text-gray-500">$</span>
+                          <span className="absolute left-3 top-3 text-gray-500 dark:text-gray-400">$</span>
                           <input
                             type="text"
                             value={editableSurveyData.incomeYear1}
                             onChange={(e) => handleCurrencyChange("incomeYear1", e.target.value)}
-                            className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                            className="w-full pl-8 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 dark:focus:ring-offset-gray-950 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50"
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="block text-xs text-gray-600 mb-1">2 Years Ago</label>
+                        <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">2 Years Ago</label>
                         <div className="relative">
-                          <span className="absolute left-3 top-3 text-gray-500">$</span>
+                          <span className="absolute left-3 top-3 text-gray-500 dark:text-gray-400">$</span>
                           <input
                             type="text"
                             value={editableSurveyData.incomeYear2}
                             onChange={(e) => handleCurrencyChange("incomeYear2", e.target.value)}
-                            className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                            className="w-full pl-8 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 dark:focus:ring-offset-gray-950 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50"
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="block text-xs text-gray-600 mb-1">1 Year Ago</label>
+                        <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">1 Year Ago</label>
                         <div className="relative">
-                          <span className="absolute left-3 top-3 text-gray-500">$</span>
+                          <span className="absolute left-3 top-3 text-gray-500 dark:text-gray-400">$</span>
                           <input
                             type="text"
                             value={editableSurveyData.incomeYear3}
                             onChange={(e) => handleCurrencyChange("incomeYear3", e.target.value)}
-                            className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                            className="w-full pl-8 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 dark:focus:ring-offset-gray-950 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50"
                           />
                         </div>
                       </div>
@@ -615,22 +619,22 @@ export default function Results() {
 
                   {/* Expected Changes */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-900 mb-3">
+                    <label className="block text-sm font-medium text-gray-900 dark:text-gray-50 mb-3">
                       Expected Income Changes
                     </label>
                     <div className="space-y-2">
                       {INCOME_CHANGES.map((change) => (
                         <label
                           key={change.id}
-                          className="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"
+                          className="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
                         >
                           <input
                             type="checkbox"
                             checked={editableSurveyData.expectedChanges.includes(change.id)}
                             onChange={() => toggleCheckbox("expectedChanges", change.id)}
-                            className="h-4 w-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                            className="h-4 w-4 text-primary-600 border-gray-300 dark:border-gray-600 rounded focus:ring-primary-500"
                           />
-                          <span className="ml-3 text-sm text-gray-900">{change.label}</span>
+                          <span className="ml-3 text-sm text-gray-900 dark:text-gray-50">{change.label}</span>
                         </label>
                       ))}
                     </div>
@@ -640,7 +644,7 @@ export default function Results() {
                   {hasIncomeChanges && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-gray-900 dark:text-gray-50 mb-2">
                           Years Until Change
                         </label>
                         <input
@@ -649,20 +653,20 @@ export default function Results() {
                           onChange={(e) => handleInputChange("yearsUntilChange", e.target.value)}
                           min="0"
                           step="0.5"
-                          className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                          className="w-full px-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 dark:focus:ring-offset-gray-950 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-gray-900 dark:text-gray-50 mb-2">
                           New Annual Income
                         </label>
                         <div className="relative">
-                          <span className="absolute left-3 top-3 text-gray-500">$</span>
+                          <span className="absolute left-3 top-3 text-gray-500 dark:text-gray-400">$</span>
                           <input
                             type="text"
                             value={editableSurveyData.newAnnualIncome}
                             onChange={(e) => handleCurrencyChange("newAnnualIncome", e.target.value)}
-                            className="w-full pl-8 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20"
+                            className="w-full pl-8 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500 focus:ring-opacity-20 dark:focus:ring-offset-gray-950 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-50"
                           />
                         </div>
                       </div>
@@ -671,22 +675,22 @@ export default function Results() {
 
                   {/* Personal Ambitions */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-900 mb-3">
+                    <label className="block text-sm font-medium text-gray-900 dark:text-gray-50 mb-3">
                       Personal Financial Ambitions
                     </label>
                     <div className="space-y-2">
                       {AMBITIONS.map((ambition) => (
                         <label
                           key={ambition.id}
-                          className="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"
+                          className="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
                         >
                           <input
                             type="checkbox"
                             checked={editableSurveyData.personalAmbitions.includes(ambition.id)}
                             onChange={() => toggleCheckbox("personalAmbitions", ambition.id)}
-                            className="h-4 w-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                            className="h-4 w-4 text-primary-600 border-gray-300 dark:border-gray-600 rounded focus:ring-primary-500"
                           />
-                          <span className="ml-3 text-sm text-gray-900">{ambition.label}</span>
+                          <span className="ml-3 text-sm text-gray-900 dark:text-gray-50">{ambition.label}</span>
                         </label>
                       ))}
                     </div>
@@ -705,10 +709,10 @@ export default function Results() {
                     </button>
                     <button
                       onClick={resetToOriginal}
-                      className="px-6 py-3 bg-white text-gray-700 font-medium rounded-lg
-                               border border-gray-300 shadow-sm
-                               hover:bg-gray-50 hover:border-gray-400
-                               active:bg-gray-100 active:translate-y-px
+                      className="px-6 py-3 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium rounded-lg
+                               border border-gray-300 dark:border-gray-600 shadow-sm
+                               hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500
+                               active:bg-gray-100 dark:active:bg-gray-600 active:translate-y-px
                                transition-all duration-150"
                     >
                       Reset
@@ -733,10 +737,10 @@ export default function Results() {
           </Link>
           <Link
             href="/"
-            className="px-8 py-4 bg-white text-gray-700 font-medium rounded-lg text-center
-                     border border-gray-300 shadow-sm
-                     hover:bg-gray-50 hover:border-gray-400
-                     active:bg-gray-100 active:translate-y-px
+            className="px-8 py-4 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium rounded-lg text-center
+                     border border-gray-300 dark:border-gray-600 shadow-sm
+                     hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500
+                     active:bg-gray-100 dark:active:bg-gray-600 active:translate-y-px
                      transition-all duration-150"
           >
             Back to Home
