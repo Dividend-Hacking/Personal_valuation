@@ -314,9 +314,8 @@ export function calculateValuation(data: SurveyData): ValuationResult {
   const growthMultiplier = calculateGrowthMultiplier(futureGrowth.percentage);
 
   // Final P/E = Base P/E × Growth Multiplier
-  // Example: 25x base × 3.5x growth = 87.5x → capped at 50x
-  const uncappedPE = basePE * growthMultiplier;
-  const peRatio = Math.min(uncappedPE, 50); // Cap at 50x for realism
+  // Example: 25x base × 3.5x growth = 87.5x
+  const peRatio = basePE * growthMultiplier;
 
   // Growth score is now just for display purposes (shows relative strength)
   const growthScore = baseScore + futureGrowth.score;
